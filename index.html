@@ -107,6 +107,12 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 #bshape.pop::after{display:none}
 .amount b{text-shadow:0 0 18px #ffcb4577}
 #wallet{position:relative}
+#wallet .btn{background:transparent;border:1.5px solid #ffd766;color:#ffe08a;box-shadow:none}
+#wallet .btn[hidden]{display:none}
+#wallet #wclose{display:block;width:44px;height:44px;margin:8px auto;padding:0;border-radius:50%}
+#wallet #wclose[hidden]{display:none}
+#wallet h3{font-size:12px;margin:8px 0 4px;padding:2px 12px}
+#history .row{font-size:10px;line-height:1.5;margin:4px 0;padding:5px 8px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -116,20 +122,21 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
     <small>رصيدك القابل للسحب</small>
     <div class="amount"><b id="bal">...</b></div>
     <small>الأيدي: <span id="uid">—</span></small>
-    <button class="btn" onclick="$('form').hidden = !$('form').hidden">💸 سحب</button>
+    <button id="wopen" class="btn" onclick="wform(true)">💸 سحب</button>
+    <button id="wclose" class="btn" aria-label="إغلاق السحب" onclick="wform(false)" hidden>✕</button>
     <div id="form" hidden>
       <p>السحب عبر USDT (شبكة TRC20)</p>
       <input id="code" maxlength="64" placeholder="عنوان محفظتك USDT (TRC20)" aria-label="عنوان محفظة USDT" autocomplete="off" spellcheck="false">
       <input id="amount" inputmode="decimal" placeholder="المبلغ من 100 إلى 1000 USDT" aria-label="المبلغ بعملة USDT">
       <button id="sendw" class="btn" onclick="withdraw()">إرسال الطلب</button>
-      <h3>سجل السحوبات</h3>
-      <div id="history"></div>
-    </div>
-    <p id="wmsg"></p>
     <div class="row"><small>📌 ملاحظات:
 • أعلى حد للسحب 1000 USDT
 • أقل حد للسحب 100 USDT
 • السحب مرة واحدة في الشهر</small></div>
+      <h3>سجل السحوبات</h3>
+      <div id="history"></div>
+    </div>
+    <p id="wmsg"></p>
   </div>
 </div>
 
@@ -162,6 +169,7 @@ async function loadWallet(){
     row($("history"), money(w.amount) + " — " + names[w.status] + "\nالعنوان: " + w.code + "\n" + new Date(w.at).toLocaleString("ar-IQ"));
   if (!d.history.length) row($("history"), "لا توجد سحوبات بعد");
 }
+function wform(open){ $("form").hidden = !open; $("wopen").hidden = open; $("wclose").hidden = !open; }
 async function withdraw(){
   const code = $("code").value.trim();
   const amount = Math.round(100 * Number($("amount").value.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[٫,]/, ".").replace("$", "")));
@@ -170,7 +178,7 @@ async function withdraw(){
   $("sendw").disabled = true;
   try {
     await api("/withdraw", {code, amount});
-    $("form").hidden = true; $("amount").value = "";
+    wform(false); $("amount").value = "";
     $("wmsg").textContent = "⏳ تم إرسال طلبك، بانتظار الموافقة على السحب";
   } catch (e) {
     $("wmsg").textContent = e.message === "429" ? "السحب مرة واحدة في الشهر" : e.message === "409" ? "رصيدك لا يكفي أو لديك طلب بانتظار الموافقة" : "تعذر إرسال الطلب (" + e.message + ")";
