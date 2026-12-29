@@ -3,120 +3,235 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>محفظتي</title>
+<title>المحفظة</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:24px 16px 40px;font-family:Cairo,sans-serif;color:#f4f7ff;text-align:center;background:radial-gradient(ellipse at 50% -10%,#3a2a6e 0,#120c2c 48%,#050409 100%)}
-main{max-width:440px;margin:0 auto}
-h1{font-size:27px;margin:12px 0 22px;color:#ffdc7b}
-.card{position:relative;padding:22px 18px;border-radius:26px;background:linear-gradient(145deg,#4b2fb0,#1d1650 60%,#0f4f6b);border:1px solid #ffcb4588;box-shadow:0 14px 34px #000a}
-small{display:block;color:#e3def5}
-.balance{font-size:42px;font-weight:800;color:#ffcb45;direction:ltr}
-.uid{margin:5px 0 18px}
-button,input{width:100%;padding:14px;margin:8px 0;border:0;border-radius:14px;font:700 16px Cairo,sans-serif}
-button{background:linear-gradient(180deg,#fff0b0,#ffc83d 50%,#c98a0c);color:#2a1900;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}
-input{background:#fff;color:#19152a;text-align:left;direction:ltr}
-h2{font-size:19px;color:#ffe08a;margin:22px 0 8px}
-.note,.history-item{padding:13px;border-radius:15px;background:#ffffff12;border:1px solid #ffffff22;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
-#message{min-height:26px;margin:12px 0;color:#ffe08a}
-#history{display:grid;gap:8px}
-.muted{opacity:.8;font-size:13px;margin-top:18px}
+body{margin:0;min-height:100vh;font-family:Cairo,sans-serif;color:#f4f7ff;text-align:center;padding:16px 16px 110px;background:radial-gradient(circle at 50% 0,#3b2a86,#120f2e 65%) fixed #120f2e}
+h2{font-size:30px;line-height:1.7;margin:12px 0 24px;text-shadow:0 3px 12px #000a}
+h3{display:inline-block;margin:4px 0 20px;padding:6px 22px;border-radius:40px;background:#ffffff14;border:1px solid #ffffff2e}
+.page{display:none;max-width:420px;margin:auto}.page.on{display:block}
+.item{display:flex;align-items:center;gap:16px;width:100%;padding:18px;border:0;border-radius:24px;color:#fff;text-align:right;font:800 22px Cairo,sans-serif;background:linear-gradient(135deg,#7b4dff,#1fb6d9);box-shadow:0 8px 0 #2b2375,0 18px 30px #0008}
+.item:active{transform:translateY(6px);box-shadow:0 2px 0 #2b2375}
+.item svg{width:76px;height:76px;flex:none;background:#120f2e66;border-radius:18px}
+.item small{display:block;font-size:14px;font-weight:500}
+input,.btn{width:100%;padding:16px;margin:8px 0;border:0;border-radius:16px;font:500 17px Cairo,sans-serif}
+.btn{background:#ffcb45;color:#221a4d;font-weight:800}
+input{direction:ltr;text-align:left}
+nav{position:fixed;bottom:12px;left:12px;right:12px;display:flex;padding:6px;border-radius:24px;background:#221c52;border:1px solid #ffffff2e}
+nav button{flex:1;padding:12px;border:0;border-radius:18px;background:none;color:#fff;font:800 17px Cairo,sans-serif}
+nav button:active{background:#7b4dff}
+canvas{width:100%;max-width:360px;background:#0f1c33;border-radius:24px;border:2px solid #7b4dff;touch-action:none}
+.item{border:1px solid #ffffff55;background:linear-gradient(135deg,#8f5bff,#3157d5 55%,#12b5c9)}
+canvas{box-shadow:0 0 28px #7b4dff88,0 18px 40px #000a}
+.item span{font-size:24px}
+#wallet{margin-bottom:22px;padding:18px;border-radius:28px;background:linear-gradient(145deg,#4b2fb0,#1d1650 60%,#0f4f6b);border:1px solid #ffcb4588;box-shadow:0 14px 34px #000a,inset 0 1px 0 #ffffff33}
+#wallet small{display:block;font-size:14px;opacity:.85;user-select:all}
+.amount{font-size:20px}.amount b{font-size:42px;color:#ffcb45}
+#icon{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 0 16px;border:1px solid #ffffff44;border-radius:16px;background:#1c2540;box-shadow:0 8px 20px #000a}
+#form input{direction:rtl;text-align:right}
+#bstage{height:260px;display:flex;align-items:center;justify-content:center}
+#bshape{font-size:80px;line-height:1}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#grid button{aspect-ratio:1;border:1px solid #ffffff44;border-radius:14px;background:#3157d5;color:#fff;font:800 18px Cairo,sans-serif}
+#grid button.dug{background:#ffffff12}
+#wmsg{margin:6px 0 0}#wmsg:empty{display:none}
+.row{margin:10px 0;padding:12px 16px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff22;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
+.row button{width:48%;margin:8px 1% 0;padding:10px;border:0;border-radius:12px;color:#fff;font:800 16px Cairo,sans-serif}
+/* الصفحة الرئيسية أصغر */
+h2{font-size:22px;margin:4px 0 12px}
+.item{padding:11px;gap:12px;border-radius:18px;font-size:18px;box-shadow:0 5px 0 #2b2375,0 10px 18px #0008}
+.item[style]{margin-top:12px!important;margin-bottom:0!important}
+#games .item + .item{margin-top:12px!important}
+.item svg{width:50px;height:50px;border-radius:12px}
+.item span{font-size:18px}.item small{font-size:12px}
+#icon{width:48px;height:48px;border-radius:12px;margin-bottom:12px}
+#icon svg{width:30px;height:30px}
+/* اللعبة على كبر الشاشة مع زر رجوع */
+body.play{padding:56px 6px 8px}
+body.play h2{display:none}
+body.play .page{max-width:none}
+body.play #back{position:fixed;top:8px;right:8px;width:auto;margin:0;padding:8px 18px;z-index:5}
+body.play canvas{display:block;margin:auto;max-width:none;height:auto;width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 110px)*0.75))}
+body.play .page p{font-size:13px;margin:6px 0}
+body.play #grid{margin:auto;gap:6px;width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)/2))}
+body.play #grid button{padding:0;font-size:14px;border-radius:8px}
+body.play #bstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);min-height:240px}
+#adview{position:fixed;inset:0;z-index:20;background:#05040f;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px}
+#adview[hidden]{display:none}
+#adclose{position:absolute;top:12px;left:12px;width:40px;height:40px;border:1px solid #ffffff66;border-radius:50%;background:#000a;color:#fff;font-size:20px;cursor:pointer}
+#adview #adopen{width:auto;align-self:center;margin:0;padding:6px 18px;font-size:14px}
+#admedia img,#admedia video{max-width:100%;max-height:60vh;border-radius:16px}
+#admedia iframe{width:100%;height:60vh;border:0;border-radius:16px}
+#hstart[hidden]{display:none}
+#adform label.btn[hidden]{display:none!important}
+#adform #atype,#adform #vsource,#adform #alabel{border:3px solid #ffcb45;background:#2b1d5c;color:#ffd766;font-weight:900}
+.tag{display:inline-block;margin:0 4px 6px;padding:3px 12px;border-radius:20px;background:#ffcb45;color:#2a1a00;font-weight:900}
+.tag.act{background:#22c1e8}
+#adform label.btn,#adform #asave{display:block!important;width:75%;min-height:0;margin:8px auto;padding:8px 12px;font-size:15px}
+#costrow{display:flex;align-items:flex-start;gap:8px}
+#costrow #acost{flex:1}
+#costrow #apreview{flex:none;width:auto;margin:6px 0;margin-inline-start:auto;padding:4px 14px;border:2px solid #ffd766;border-radius:14px;background:#ffcb4522;box-shadow:none;color:#f4f7ff;font-size:13px;font-weight:700}
+.money{border:2px solid #ffd766;border-radius:14px;background:#ffcb4522;display:table;padding:4px 14px;margin:6px auto;font-size:13px;font-weight:700}
+.money b{display:inline-block;margin-inline-start:8px;color:#ffd766;font-size:16px;direction:ltr}
+#pcheck{font-weight:700;margin:6px 0}
+#promobtn{float:left;height:48px;padding:0 12px;border:1px solid #ffd766;border-radius:12px;background:#ffcb4518;color:#ffd766;font:700 13px Cairo,sans-serif;box-shadow:0 0 14px #ffcb4555;cursor:pointer}
+body.play #hunt #grid{width:min(100%,calc(var(--tg-viewport-stable-height,100vh) - 270px))}
+#panel select{width:100%;padding:14px;margin:8px 0;border-radius:16px;border:0;font:500 17px Cairo,sans-serif}
+body.play{padding-bottom:8px}
+body.play canvas{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)*0.75))}
+body.play #grid{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 250px)/2))}
+/* طابع ذهبي فاخر */
+body{background:radial-gradient(ellipse at 50% -10%,#3a2a6e 0,#120c2c 45%,#050409 100%) fixed #050409}
+h2{background:linear-gradient(180deg,#fff6cf,#ffcb45 55%,#a96d00);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 6px #000)}
+#games .item,.item{position:relative;overflow:hidden;border:1.5px solid #ffd766;background:linear-gradient(145deg,#2a2150,#0e0b1f 60%,#1d1638);box-shadow:0 5px 0 #6b4300,0 12px 26px #000c,inset 0 1px 0 #fff3,inset 0 0 22px #ffcb4522}
+.item::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:linear-gradient(90deg,#0000,#fff3,#0000);transform:skewX(-20deg);animation:gleam 3.6s infinite}
+@keyframes gleam{60%,100%{left:120%}}
+.item span{color:#ffe08a}.item small{color:#d9d4f0}
+.item svg{border:1px solid #ffd76688;background:radial-gradient(circle,#3b2f70,#0b0818)}
+.btn{background:linear-gradient(180deg,#fff0b0,#ffc83d 50%,#c98a0c);box-shadow:0 4px 0 #6b4300,0 8px 18px #0009;color:#2a1900}
+h3{border-color:#ffd766;color:#ffe08a;background:#0009}
+canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,0 20px 45px #000d}
+#grid{padding:10px;border-radius:20px;border:2px solid #ffd766;background:#0d0a1d;box-shadow:0 0 30px #ffcb4544}
+#grid button{border:1px solid #ffd766;color:#3a2400;background:linear-gradient(160deg,#ffeaa0,#d9a020 55%,#8a5a00);box-shadow:0 3px 0 #4a3000,inset 0 1px 0 #fff9}
+#grid button:active{transform:translateY(3px);box-shadow:none}
+#grid button.dug{background:radial-gradient(circle,#2b1d10,#0d0905);color:#a88;box-shadow:inset 0 3px 8px #000}
+#bstage{border-radius:28px;background:radial-gradient(circle at 50% 40%,#3b2a7a,#0b0820 70%);border:2px solid #ffd766;overflow:hidden}
+#bshape{position:relative;width:74px;height:90px;border-radius:50% 50% 48% 48%/45% 45% 55% 55%;transition:transform .12s linear;
+  background:radial-gradient(circle at 32% 28%,#fff 0 4%,#ff9aa8 14%,#e3173f 50%,#7a0420 100%);box-shadow:0 0 26px #ff2a5a88,inset -6px -10px 18px #0006}
+#bshape::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:6px solid transparent;border-bottom:10px solid #a8062c;border-top:0}
+#bshape.pop{width:120px;height:120px;border-radius:0;transform:none!important;background:radial-gradient(circle,#fff,#ffcb45 35%,#ff4d2a 70%);
+  clip-path:polygon(50% 0,60% 30%,93% 15%,72% 45%,100% 62%,66% 64%,75% 100%,50% 74%,25% 98%,33% 64%,0 66%,28% 45%,6% 17%,40% 31%);box-shadow:none}
+#bshape.pop::after{display:none}
+.amount b{text-shadow:0 0 18px #ffcb4577}
+#wallet{position:relative}
 </style>
 </head>
 <body>
-<main>
-<h1>💼 محفظتي</h1>
-<section class="card">
-<small>رصيدك القابل للسحب</small>
-<div class="balance" id="balance">...</div>
-<small class="uid">الأيدي: <span id="uid">—</span></small>
-<button id="toggle">💸 طلب سحب</button>
-<div id="withdrawForm" hidden>
-<p>السحب عبر USDT (شبكة TRC20)</p>
-<input id="address" maxlength="64" placeholder="عنوان محفظة USDT (TRC20)" autocomplete="off" spellcheck="false">
-<input id="amount" inputmode="decimal" placeholder="المبلغ من 100 إلى 1000 USDT">
-<button id="send">إرسال طلب السحب</button>
-</div>
-<p id="message" role="status"></p>
-<div class="note">📌 ملاحظات:
-• أقل حد للسحب 100 USDT
+<h2>💼 المحفظة</h2>
+<div class="page on">
+  <div id="wallet">
+    <small>رصيدك القابل للسحب</small>
+    <div class="amount"><b id="bal">...</b></div>
+    <small>الأيدي: <span id="uid">—</span></small>
+    <button class="btn" onclick="$('form').hidden = !$('form').hidden">💸 سحب</button>
+    <div id="form" hidden>
+      <p>السحب عبر USDT (شبكة TRC20)</p>
+      <input id="code" maxlength="64" placeholder="عنوان محفظتك USDT (TRC20)" aria-label="عنوان محفظة USDT" autocomplete="off" spellcheck="false">
+      <input id="amount" inputmode="decimal" placeholder="المبلغ من 100 إلى 1000 USDT" aria-label="المبلغ بعملة USDT">
+      <button id="sendw" class="btn" onclick="withdraw()">إرسال الطلب</button>
+      <h3>سجل السحوبات</h3>
+      <div id="history"></div>
+    </div>
+    <p id="wmsg"></p>
+    <div class="row"><small>📌 ملاحظات:
 • أعلى حد للسحب 1000 USDT
-• السحب مرة واحدة في الشهر</div>
-</section>
-<h2>سجل السحوبات</h2>
-<div id="history"><div class="history-item">جارٍ تحميل السجل...</div></div>
-<p class="muted">تُحمّل بيانات المحفظة من خدمة البوت المرتبطة.</p>
-</main>
+• أقل حد للسحب 100 USDT
+• السحب مرة واحدة في الشهر</small></div>
+  </div>
+</div>
+<div id="panel" class="page">
+  <h3>طلبات السحب</h3>
+  <button class="btn" onclick="loadWallet()">🔄 تحديث القائمة</button>
+  <div id="admin" hidden></div>
+  <h3>رصيد اللاعبين</h3>
+  <input id="buid" inputmode="numeric" placeholder="ID" aria-label="أيدي اللاعب">
+  <input id="bamount" inputmode="decimal" placeholder="0.00 USDT" aria-label="المبلغ بعملة USDT">
+  <button class="btn" onclick="balance(0)">🔍 عرض الرصيد</button>
+  <button class="btn" style="background:#1f9d55;color:#fff" onclick="balance(1)">➕ إضافة رصيد</button>
+  <button class="btn" style="background:#d64545;color:#fff" onclick="balance(-1)">➖ خصم رصيد</button>
+  <p id="bamsg"></p>
+</div>
+
 <script>
-const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
 const $ = id => document.getElementById(id);
-const tg = window.Telegram?.WebApp;
-const money = cents => (Number(cents || 0)/100).toFixed(2) + " USDT";
-async function api(path, data={}) {
-  if (!tg?.initData) throw new Error("افتح المحفظة من داخل بوت تيليجرام");
-  const res = await fetch(API + path, {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({initData:tg.initData,...data})
-  });
-  if (!res.ok) throw new Error(String(res.status));
+const money = c => "\u2066" + (c/100).toFixed(2) + " USDT\u2069";
+const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
+
+async function api(path, data={}){
+  const res = await fetch(API+path, {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({initData: Telegram.WebApp.initData, ...data})});
+  if (!res.ok) throw new Error(res.status);
   return res.json();
 }
-function showMessage(message){$("message").textContent=message;}
+
+function row(parent, text){
+  const d = document.createElement("div");
+  d.className = "row"; d.textContent = text; parent.append(d);
+  return d;
+}
 async function loadWallet(){
-  $("uid").textContent = tg?.initDataUnsafe?.user?.id || "—";
-  try{
-    const data = await api("/me");
-    $("balance").textContent = money(data.points);
-    $("history").replaceChildren();
-    const labels={pending:"⏳ بانتظار الموافقة",approved:"✅ تمت الموافقة",rejected:"❌ مرفوض"};
-    for(const item of (data.history || [])){
-      const el=document.createElement("div");
-      el.className="history-item";
-      el.textContent=money(item.amount)+" — "+(labels[item.status] || item.status || "الحالة غير معروفة")+
-        "\nالعنوان: "+item.code+"\n"+new Date(item.at).toLocaleString("ar");
-      $("history").append(el);
+  $("uid").textContent = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || "—";
+  let d;
+  try { d = await api("/me"); }
+  catch (e) { $("bal").textContent = "—"; $("wmsg").textContent = "تعذر تحميل المحفظة (" + e.message + ")"; return; }
+  $("bal").textContent = money(d.points);
+  const names = {pending:"⏳ بانتظار الموافقة", approved:"✅ تمت الموافقة", rejected:"❌ مرفوض"};
+  $("history").replaceChildren();
+  for (const w of d.history)
+    row($("history"), money(w.amount) + " — " + names[w.status] + "\nالعنوان: " + w.code + "\n" + new Date(w.at).toLocaleString("ar-IQ"));
+  if (!d.history.length) row($("history"), "لا توجد سحوبات بعد");
+  $("admin").hidden = !d.requests;
+  $("panel").classList.toggle("on", !!d.requests);
+  $("admin").replaceChildren();
+  if (!d.requests) return;
+  row($("admin"), "🛡 طلبات السحب المعلقة: " + d.requests.length);
+  for (const w of d.requests) {
+    const box = row($("admin"), "اللاعب: " + w.uid + "\nعنوان USDT (TRC20): " + w.code + "\nالمبلغ: " + money(w.amount) + "\n");
+    for (const [label, ok, color] of [["موافقة",true,"#1f9d55"],["رفض",false,"#d64545"]]) {
+      const b = document.createElement("button");
+      b.textContent = label; b.style.background = color;
+      b.onclick = () => decide(w, ok);
+      box.append(b);
     }
-    if(!data.history?.length){
-      const el=document.createElement("div");el.className="history-item";el.textContent="لا توجد سحوبات بعد";$("history").append(el);
-    }
-  }catch(error){
-    $("balance").textContent="—";
-    $("history").textContent="تعذر تحميل بيانات المحفظة.";
-    showMessage(error.message==="Failed to fetch"?"تعذر الاتصال بالخادم. حاول لاحقاً.":error.message);
   }
 }
-$("toggle").addEventListener("click",()=>{
-  $("withdrawForm").hidden=!$("withdrawForm").hidden;
-  $("toggle").textContent=$("withdrawForm").hidden?"💸 طلب سحب":"إغلاق نموذج السحب";
-});
-$("send").addEventListener("click",async()=>{
-  const address=$("address").value.trim();
-  const raw=$("amount").value.trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[٫,]/,".").replace("$","");
-  const amount=Math.round(100*Number(raw));
-  if(!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address)){
-    showMessage("أدخل عنوان USDT صحيحاً على شبكة TRC20.");return;
+async function withdraw(){
+  const code = $("code").value.trim();
+  const amount = Math.round(100 * Number($("amount").value.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[٫,]/, ".").replace("$", "")));
+  if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(code) || !Number.isSafeInteger(amount) || amount < 1) { $("wmsg").textContent = "أدخل عنوان USDT صحيحاً ومبلغاً"; return; }
+  if (amount < 10000 || amount > 100000) { $("wmsg").textContent = "المبلغ يجب أن يكون من 100 إلى 1000 USDT"; return; }
+  $("sendw").disabled = true;
+  try {
+    await api("/withdraw", {code, amount});
+    $("form").hidden = true; $("amount").value = "";
+    $("wmsg").textContent = "⏳ تم إرسال طلبك، بانتظار الموافقة على السحب";
+  } catch (e) {
+    $("wmsg").textContent = e.message === "429" ? "السحب مرة واحدة في الشهر" : e.message === "409" ? "رصيدك لا يكفي أو لديك طلب بانتظار الموافقة" : "تعذر إرسال الطلب (" + e.message + ")";
   }
-  if(!Number.isSafeInteger(amount)||amount<10000||amount>100000){
-    showMessage("المبلغ يجب أن يكون من 100 إلى 1000 USDT.");return;
-  }
-  $("send").disabled=true;showMessage("جارٍ إرسال الطلب...");
-  try{
-    await api("/withdraw",{code:address,amount});
-    $("withdrawForm").hidden=true;$("amount").value="";
-    showMessage("⏳ تم إرسال طلبك، بانتظار الموافقة على السحب.");
-    await loadWallet();
-  }catch(error){
-    const messages={"429":"السحب مرة واحدة في الشهر.","409":"رصيدك لا يكفي أو لديك طلب بانتظار الموافقة."};
-    showMessage(messages[error.message]||"تعذر إرسال الطلب ("+error.message+").");
-  }finally{$("send").disabled=false;}
-});
-tg?.ready?.();
-tg?.expand?.();
+  $("sendw").disabled = false;
+  loadWallet();
+}
+async function decide(w, ok){
+  if (!confirm((ok ? "موافقة على " : "رفض ") + money(w.amount) + " للاعب " + w.uid + "؟")) return;
+  try { await api("/decide", {id:w.id, ok}); }
+  catch (e) { alert("تعذر التنفيذ (" + e.message + ")"); }
+  loadWallet();
+}
+
+let bsending = false;
+async function balance(sign){
+  const digits = t => t.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660);
+  const uid = Number(digits($("buid").value));
+  const amount = Math.round(100 * Number(digits($("bamount").value).replace(/[٫,]/, ".").replace("$", "")));
+  const say = t => $("bamsg").textContent = t;
+  if (!Number.isSafeInteger(uid) || uid <= 0) return say("أدخل أيدي لاعب صحيحاً");
+  if (sign && !(amount > 0 && amount <= 100000)) return say("أدخل مبلغاً بين 0.01 و 1000 USDT");
+  if (bsending) return;
+  if (sign && !confirm((sign > 0 ? "إضافة " : "خصم ") + money(amount) + (sign > 0 ? " إلى " : " من ") + uid + "؟")) return;
+  bsending = true;
+  try {
+    const d = await api(sign ? "/admin/balance" : "/admin/user", sign ? {uid, amount: sign*amount} : {uid});
+    say((sign ? "✅ تم. " : "") + "رصيد اللاعب: " + money(d.points));
+    if (sign) $("bamount").value = "";
+  } catch (e) { say(e.message === "409" ? "رصيد اللاعب لا يكفي للخصم" : "تعذر التنفيذ (" + e.message + ")"); }
+  bsending = false;
+}
+
 loadWallet();
+
 </script>
 </body>
 </html>
