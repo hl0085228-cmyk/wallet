@@ -132,18 +132,6 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 • السحب مرة واحدة في الشهر</small></div>
   </div>
 </div>
-<div id="panel" class="page">
-  <h3>طلبات السحب</h3>
-  <button class="btn" onclick="loadWallet()">🔄 تحديث القائمة</button>
-  <div id="admin" hidden></div>
-  <h3>رصيد اللاعبين</h3>
-  <input id="buid" inputmode="numeric" placeholder="ID" aria-label="أيدي اللاعب">
-  <input id="bamount" inputmode="decimal" placeholder="0.00 USDT" aria-label="المبلغ بعملة USDT">
-  <button class="btn" onclick="balance(0)">🔍 عرض الرصيد</button>
-  <button class="btn" style="background:#1f9d55;color:#fff" onclick="balance(1)">➕ إضافة رصيد</button>
-  <button class="btn" style="background:#d64545;color:#fff" onclick="balance(-1)">➖ خصم رصيد</button>
-  <p id="bamsg"></p>
-</div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -173,20 +161,6 @@ async function loadWallet(){
   for (const w of d.history)
     row($("history"), money(w.amount) + " — " + names[w.status] + "\nالعنوان: " + w.code + "\n" + new Date(w.at).toLocaleString("ar-IQ"));
   if (!d.history.length) row($("history"), "لا توجد سحوبات بعد");
-  $("admin").hidden = !d.requests;
-  $("panel").classList.toggle("on", !!d.requests);
-  $("admin").replaceChildren();
-  if (!d.requests) return;
-  row($("admin"), "🛡 طلبات السحب المعلقة: " + d.requests.length);
-  for (const w of d.requests) {
-    const box = row($("admin"), "اللاعب: " + w.uid + "\nعنوان USDT (TRC20): " + w.code + "\nالمبلغ: " + money(w.amount) + "\n");
-    for (const [label, ok, color] of [["موافقة",true,"#1f9d55"],["رفض",false,"#d64545"]]) {
-      const b = document.createElement("button");
-      b.textContent = label; b.style.background = color;
-      b.onclick = () => decide(w, ok);
-      box.append(b);
-    }
-  }
 }
 async function withdraw(){
   const code = $("code").value.trim();
@@ -204,32 +178,6 @@ async function withdraw(){
   $("sendw").disabled = false;
   loadWallet();
 }
-async function decide(w, ok){
-  if (!confirm((ok ? "موافقة على " : "رفض ") + money(w.amount) + " للاعب " + w.uid + "؟")) return;
-  try { await api("/decide", {id:w.id, ok}); }
-  catch (e) { alert("تعذر التنفيذ (" + e.message + ")"); }
-  loadWallet();
-}
-
-let bsending = false;
-async function balance(sign){
-  const digits = t => t.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660);
-  const uid = Number(digits($("buid").value));
-  const amount = Math.round(100 * Number(digits($("bamount").value).replace(/[٫,]/, ".").replace("$", "")));
-  const say = t => $("bamsg").textContent = t;
-  if (!Number.isSafeInteger(uid) || uid <= 0) return say("أدخل أيدي لاعب صحيحاً");
-  if (sign && !(amount > 0 && amount <= 100000)) return say("أدخل مبلغاً بين 0.01 و 1000 USDT");
-  if (bsending) return;
-  if (sign && !confirm((sign > 0 ? "إضافة " : "خصم ") + money(amount) + (sign > 0 ? " إلى " : " من ") + uid + "؟")) return;
-  bsending = true;
-  try {
-    const d = await api(sign ? "/admin/balance" : "/admin/user", sign ? {uid, amount: sign*amount} : {uid});
-    say((sign ? "✅ تم. " : "") + "رصيد اللاعب: " + money(d.points));
-    if (sign) $("bamount").value = "";
-  } catch (e) { say(e.message === "409" ? "رصيد اللاعب لا يكفي للخصم" : "تعذر التنفيذ (" + e.message + ")"); }
-  bsending = false;
-}
-
 loadWallet();
 
 </script>
