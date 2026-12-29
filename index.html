@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محفظتي</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 16px 40px;font-family:Cairo,sans-serif;color:#f4f7ff;text-align:center;background:radial-gradient(ellipse at 50% -10%,#3a2a6e 0,#120c2c 48%,#050409 100%)}
+main{max-width:440px;margin:0 auto}
+h1{font-size:27px;margin:12px 0 22px;color:#ffdc7b}
+.card{position:relative;padding:22px 18px;border-radius:26px;background:linear-gradient(145deg,#4b2fb0,#1d1650 60%,#0f4f6b);border:1px solid #ffcb4588;box-shadow:0 14px 34px #000a}
+small{display:block;color:#e3def5}
+.balance{font-size:42px;font-weight:800;color:#ffcb45;direction:ltr}
+.uid{margin:5px 0 18px}
+button,input{width:100%;padding:14px;margin:8px 0;border:0;border-radius:14px;font:700 16px Cairo,sans-serif}
+button{background:linear-gradient(180deg,#fff0b0,#ffc83d 50%,#c98a0c);color:#2a1900;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+input{background:#fff;color:#19152a;text-align:left;direction:ltr}
+h2{font-size:19px;color:#ffe08a;margin:22px 0 8px}
+.note,.history-item{padding:13px;border-radius:15px;background:#ffffff12;border:1px solid #ffffff22;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
+#message{min-height:26px;margin:12px 0;color:#ffe08a}
+#history{display:grid;gap:8px}
+.muted{opacity:.8;font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>💼 محفظتي</h1>
+<section class="card">
+<small>رصيدك القابل للسحب</small>
+<div class="balance" id="balance">...</div>
+<small class="uid">الأيدي: <span id="uid">—</span></small>
+<button id="toggle">💸 طلب سحب</button>
+<div id="withdrawForm" hidden>
+<p>السحب عبر USDT (شبكة TRC20)</p>
+<input id="address" maxlength="64" placeholder="عنوان محفظة USDT (TRC20)" autocomplete="off" spellcheck="false">
+<input id="amount" inputmode="decimal" placeholder="المبلغ من 100 إلى 1000 USDT">
+<button id="send">إرسال طلب السحب</button>
+</div>
+<p id="message" role="status"></p>
+<div class="note">📌 ملاحظات:
+• أقل حد للسحب 100 USDT
+• أعلى حد للسحب 1000 USDT
+• السحب مرة واحدة في الشهر</div>
+</section>
+<h2>سجل السحوبات</h2>
+<div id="history"><div class="history-item">جارٍ تحميل السجل...</div></div>
+<p class="muted">تُحمّل بيانات المحفظة من خدمة البوت المرتبطة.</p>
+</main>
+<script>
+const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
+const $ = id => document.getElementById(id);
+const tg = window.Telegram?.WebApp;
+const money = cents => (Number(cents || 0)/100).toFixed(2) + " USDT";
+async function api(path, data={}) {
+  if (!tg?.initData) throw new Error("افتح المحفظة من داخل بوت تيليجرام");
+  const res = await fetch(API + path, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({initData:tg.initData,...data})
+  });
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+}
+function showMessage(message){$("message").textContent=message;}
+async function loadWallet(){
+  $("uid").textContent = tg?.initDataUnsafe?.user?.id || "—";
+  try{
+    const data = await api("/me");
+    $("balance").textContent = money(data.points);
+    $("history").replaceChildren();
+    const labels={pending:"⏳ بانتظار الموافقة",approved:"✅ تمت الموافقة",rejected:"❌ مرفوض"};
+    for(const item of (data.history || [])){
+      const el=document.createElement("div");
+      el.className="history-item";
+      el.textContent=money(item.amount)+" — "+(labels[item.status] || item.status || "الحالة غير معروفة")+
+        "\nالعنوان: "+item.code+"\n"+new Date(item.at).toLocaleString("ar");
+      $("history").append(el);
+    }
+    if(!data.history?.length){
+      const el=document.createElement("div");el.className="history-item";el.textContent="لا توجد سحوبات بعد";$("history").append(el);
+    }
+  }catch(error){
+    $("balance").textContent="—";
+    $("history").textContent="تعذر تحميل بيانات المحفظة.";
+    showMessage(error.message==="Failed to fetch"?"تعذر الاتصال بالخادم. حاول لاحقاً.":error.message);
+  }
+}
+$("toggle").addEventListener("click",()=>{
+  $("withdrawForm").hidden=!$("withdrawForm").hidden;
+  $("toggle").textContent=$("withdrawForm").hidden?"💸 طلب سحب":"إغلاق نموذج السحب";
+});
+$("send").addEventListener("click",async()=>{
+  const address=$("address").value.trim();
+  const raw=$("amount").value.trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[٫,]/,".").replace("$","");
+  const amount=Math.round(100*Number(raw));
+  if(!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address)){
+    showMessage("أدخل عنوان USDT صحيحاً على شبكة TRC20.");return;
+  }
+  if(!Number.isSafeInteger(amount)||amount<10000||amount>100000){
+    showMessage("المبلغ يجب أن يكون من 100 إلى 1000 USDT.");return;
+  }
+  $("send").disabled=true;showMessage("جارٍ إرسال الطلب...");
+  try{
+    await api("/withdraw",{code:address,amount});
+    $("withdrawForm").hidden=true;$("amount").value="";
+    showMessage("⏳ تم إرسال طلبك، بانتظار الموافقة على السحب.");
+    await loadWallet();
+  }catch(error){
+    const messages={"429":"السحب مرة واحدة في الشهر.","409":"رصيدك لا يكفي أو لديك طلب بانتظار الموافقة."};
+    showMessage(messages[error.message]||"تعذر إرسال الطلب ("+error.message+").");
+  }finally{$("send").disabled=false;}
+});
+tg?.ready?.();
+tg?.expand?.();
+loadWallet();
+</script>
+</body>
+</html>
