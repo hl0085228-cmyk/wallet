@@ -113,15 +113,17 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 #wallet #wclose[hidden]{display:none}
 #wallet h3{font-size:12px;margin:8px 0 4px;padding:2px 12px}
 #history .row{font-size:10px;line-height:1.5;margin:4px 0;padding:5px 8px;border-radius:10px}
+#copyid{margin-inline-start:6px;padding:1px 10px;border:1px solid #ffd766;border-radius:20px;background:#ffcb4514;color:#ffe08a;font:700 11px Cairo,sans-serif;box-shadow:0 0 8px #ffcb4555;cursor:pointer}
+#balrow{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;margin:6px 0}
+#balrow b{font-size:28px;color:#ffcb45;text-shadow:0 0 18px #ffcb4577}
 </style>
 </head>
 <body>
 <h2>💼 المحفظة</h2>
 <div class="page on">
   <div id="wallet">
-    <small>رصيدك القابل للسحب</small>
-    <div class="amount"><b id="bal">...</b></div>
-    <small>الأيدي: <span id="uid">—</span></small>
+    <div id="balrow"><span>رصيد حسابك :</span> <b id="bal">...</b></div>
+    <small>آيدي حسابك : <span id="uid" dir="ltr">—</span> <button id="copyid" type="button" onclick="copyId()">📋 نسخ</button></small>
     <button id="wopen" class="btn" onclick="wform(true)">💸 سحب</button>
     <button id="wclose" class="btn" aria-label="إغلاق السحب" onclick="wform(false)" hidden>✕</button>
     <div id="form" hidden>
@@ -168,6 +170,20 @@ async function loadWallet(){
   for (const w of d.history)
     row($("history"), money(w.amount) + " — " + names[w.status] + "\nالعنوان: " + w.code + "\n" + new Date(w.at).toLocaleString("ar-IQ"));
   if (!d.history.length) row($("history"), "لا توجد سحوبات بعد");
+}
+async function copyId(){
+  const id = $("uid").textContent.trim();
+  if (!/^\d+$/.test(id)) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(id); ok = true; }
+  catch (e) {
+    // طريقة بديلة للمتصفحات التي تمنع الحافظة
+    const a = document.createElement("textarea");
+    a.value = id; document.body.append(a); a.select();
+    ok = document.execCommand("copy"); a.remove();
+  }
+  $("copyid").textContent = ok ? "✅ تم النسخ" : "تعذر النسخ";
+  setTimeout(() => $("copyid").textContent = "📋 نسخ", 1500);
 }
 function wform(open){ $("form").hidden = !open; $("wopen").hidden = open; $("wclose").hidden = !open; }
 async function withdraw(){
