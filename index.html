@@ -125,13 +125,13 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
     <button id="wopen" class="btn" onclick="wform(true)">💸 سحب</button>
     <button id="wclose" class="btn" aria-label="إغلاق السحب" onclick="wform(false)" hidden>✕</button>
     <div id="form" hidden>
-      <p>السحب عبر USDT (شبكة TRC20)</p>
-      <input id="code" maxlength="64" placeholder="عنوان محفظتك USDT (TRC20)" aria-label="عنوان محفظة USDT" autocomplete="off" spellcheck="false">
-      <input id="amount" inputmode="decimal" placeholder="المبلغ من 100 إلى 1000 USDT" aria-label="المبلغ بعملة USDT">
+      <p>السحب عبر عملة TON (شبكة TON)</p>
+      <input id="code" maxlength="64" placeholder="عنوان محفظتك TON" aria-label="عنوان محفظة TON" autocomplete="off" spellcheck="false">
+      <input id="amount" inputmode="decimal" placeholder="المبلغ من 100 إلى 1000 TON" aria-label="المبلغ بعملة TON">
       <button id="sendw" class="btn" onclick="withdraw()">إرسال الطلب</button>
     <div class="row"><small>📌 ملاحظات:
-• أعلى حد للسحب 1000 USDT
-• أقل حد للسحب 100 USDT
+• أعلى حد للسحب 1000 TON
+• أقل حد للسحب 100 TON
 • السحب مرة واحدة في الشهر</small></div>
       <h3>سجل السحوبات</h3>
       <div id="history"></div>
@@ -142,7 +142,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 
 <script>
 const $ = id => document.getElementById(id);
-const money = c => "\u2066" + (c/100).toFixed(2) + " USDT\u2069";
+const money = c => "\u2066" + (c/100).toFixed(2) + " TON\u2069";
 const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
 
 async function api(path, data={}){
@@ -173,8 +173,8 @@ function wform(open){ $("form").hidden = !open; $("wopen").hidden = open; $("wcl
 async function withdraw(){
   const code = $("code").value.trim();
   const amount = Math.round(100 * Number($("amount").value.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[٫,]/, ".").replace("$", "")));
-  if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(code) || !Number.isSafeInteger(amount) || amount < 1) { $("wmsg").textContent = "أدخل عنوان USDT صحيحاً ومبلغاً"; return; }
-  if (amount < 10000 || amount > 100000) { $("wmsg").textContent = "المبلغ يجب أن يكون من 100 إلى 1000 USDT"; return; }
+  if (!/^[UE]Q[A-Za-z0-9_\-+\/]{46}$/.test(code) || !Number.isSafeInteger(amount) || amount < 1) { $("wmsg").textContent = "أدخل عنوان TON صحيحاً ومبلغاً"; return; }
+  if (amount < 10000 || amount > 100000) { $("wmsg").textContent = "المبلغ يجب أن يكون من 100 إلى 1000 TON"; return; }
   $("sendw").disabled = true;
   try {
     await api("/withdraw", {code, amount});
