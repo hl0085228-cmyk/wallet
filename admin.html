@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Playzora | لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0b24;--card:#1b1642;--line:#ffffff1c;--text:#f3f2ff;--muted:#a9a4d0;--gold:#ffcb45;--green:#1fa35f;--red:#dc3b55;--blue:#3b62d6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#35267d,var(--bg) 55%) fixed var(--bg);color:var(--text);font:500 15px/1.8 Cairo,Tahoma,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:10px 14px;font-weight:800;color:#fff;background:var(--blue)}
+button:disabled{opacity:.6}
+input,select{width:100%;padding:13px 14px;margin:6px 0;border:1px solid var(--line);border-radius:14px;background:#0f0c2a;color:var(--text)}
+.gold{background:linear-gradient(135deg,#ffe27a,#ffb020);color:#221a4d}
+.green{background:var(--green)}.red{background:var(--red)}.ghost{background:#ffffff14}
+.wide{width:100%;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 26px #0006}
+.err{color:#ff7488;font-weight:800;min-height:1.6em;margin:8px 0 0}
+#login{max-width:380px;margin:8vh auto 0;padding:16px;text-align:center}
+#login .logo{width:86px;height:86px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:42px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 26px #ffcb4566}
+#login h1{margin:12px 0 0;font-size:26px;color:var(--gold)}
+#login input{direction:ltr;text-align:left}
+#app{max-width:620px;margin:auto;padding:14px 14px 100px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:22px;color:var(--gold)}
+header div{display:flex;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--gold)}.stat span{font-size:11px;color:var(--muted)}
+h2{font-size:17px;margin:20px 0 4px}
+.item .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.item .amount{font-size:20px;font-weight:800;color:var(--gold)}
+.chip{display:inline-block;padding:2px 10px;border-radius:20px;background:#ffffff14;font-size:12px;font-weight:800}
+.chip.wait{background:#ffcb4526;color:var(--gold)}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:8px 12px;border-radius:12px;background:#0f0c2a}
+.kv span{color:var(--muted);font-size:12px;white-space:nowrap}
+.kv b{direction:ltr;overflow-wrap:anywhere;font-size:16px;text-align:left}
+.kv button{padding:6px 12px;font-size:12px;white-space:nowrap}
+.acts{display:flex;gap:8px;margin-top:10px}.acts button{flex:1}
+.item img{display:block;max-width:100%;max-height:170px;margin:10px auto 0;border-radius:12px}
+.item a{color:#8fd8ff;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--muted)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;max-width:620px;margin:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#15113a;border-top:1px solid var(--line);border-radius:22px 22px 0 0}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 2px;background:none;color:var(--muted);font-size:12px}
+nav button i{font-style:normal;font-size:21px;line-height:1.3}
+nav button.on{background:#ffcb4522;color:var(--gold)}
+.ask{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:22px;background:#07051acc}
+.ask .card{width:100%;max-width:340px;text-align:center}
+</style>
+</head>
+<body>
+
+<form id="login">
+  <div class="logo">🛡️</div>
+  <h1>Playzora</h1>
+  <p>لوحة تحكم المدير</p>
+  <div class="card">
+    <input id="email" type="email" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" autocomplete="username" required>
+    <input id="pass" type="password" placeholder="كلمة السر" aria-label="كلمة السر" autocomplete="current-password" required>
+    <button id="enter" class="gold wide">تسجيل الدخول</button>
+    <p id="lmsg" class="err" role="alert"></p>
+  </div>
+</form>
+
+<div id="app" hidden>
+  <header>
+    <h1>لوحة التحكم</h1>
+    <div><button type="button" class="ghost" onclick="refresh()">🔄</button><button type="button" class="ghost" onclick="logout()">خروج</button></div>
+  </header>
+  <div class="stats">
+    <div class="stat"><b id="sw">0</b><span>طلبات السحب</span></div>
+    <div class="stat"><b id="st">0</b><span>طلبات الشحن</span></div>
+    <div class="stat"><b id="sa">0</b><span>إعلانات معلقة</span></div>
+    <div class="stat"><b id="su">0</b><span>المستخدمين</span></div>
+  </div>
+  <p id="gmsg" class="err" role="alert"></p>
+
+  <section id="req">
+    <h2>➕ طلبات شحن الرصيد</h2><div id="tlist"></div>
+    <h2>💸 طلبات سحب الرصيد</h2><div id="wlist"></div>
+  </section>
+
+  <section id="ads" hidden>
+    <button type="button" class="gold wide" onclick="$('adform').hidden = !$('adform').hidden">➕ إضافة إعلان</button>
+    <div id="adform" class="card" hidden>
+      <select id="atype" aria-label="نوع الإعلان"><option value="image">🖼 صورة</option><option value="video">🎬 فيديو</option></select>
+      <select id="vsource" aria-label="طريقة إضافة الفيديو"><option value="link">🔗 رابط فيديو</option><option value="file">📱 فيديو من الجهاز</option></select>
+      <input id="afile" type="file" aria-label="ملف الإعلان">
+      <input id="amedia" placeholder="رابط الفيديو: تيك توك، إنستا، يوتيوب، فيسبوك" aria-label="رابط الفيديو" dir="ltr">
+      <select id="alabel" aria-label="زر الإعلان"><option>تنزيل</option><option>عرض المزيد</option><option>مشاهدة</option><option value="اتصال">اتصل الآن</option></select>
+      <input id="alink" placeholder="رابط الفتح أو رقم الهاتف" aria-label="رابط الفتح" dir="ltr">
+      <button type="button" id="asave" class="green wide" onclick="saveAd()">نشر الإعلان</button>
+      <p id="amsg" class="err"></p>
+    </div>
+    <div id="alist"></div>
+  </section>
+
+  <section id="money" hidden>
+    <div class="card">
+      <input id="buid" inputmode="numeric" placeholder="آيدي اللاعب" aria-label="آيدي اللاعب">
+      <input id="bamount" inputmode="numeric" placeholder="المبلغ بالدينار" aria-label="المبلغ بالدينار">
+      <button type="button" class="wide" onclick="balance(0)">🔍 عرض الرصيد</button>
+      <div class="acts">
+        <button type="button" class="green" onclick="balance(1)">➕ إضافة</button>
+        <button type="button" class="red" onclick="balance(-1)">➖ خصم</button>
+      </div>
+      <p id="bmsg" class="err"></p>
+    </div>
+  </section>
+
+  <section id="users" hidden>
+    <input id="usearch" type="search" placeholder="🔍 ابحث بالاسم أو الآيدي" aria-label="بحث عن مستخدم">
+    <div id="ulist"></div>
+  </section>
+
+  <nav>
+    <button type="button" data-tab="req" class="on" onclick="tab('req')"><i>💳</i>الطلبات</button>
+    <button type="button" data-tab="ads" onclick="tab('ads')"><i>📢</i>الإعلانات</button>
+    <button type="button" data-tab="money" onclick="tab('money')"><i>💼</i>المحفظة</button>
+    <button type="button" data-tab="users" onclick="tab('users')"><i>👥</i>المستخدمين</button>
+  </nav>
+</div>
+
+<script>
+const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
+const $ = id => document.getElementById(id);
+const money = c => "\u2067" + Number(c).toLocaleString("en-US") + " دينار\u2069";
+const NETS = {zain:"زين العراق", asia:"آسيا سيل"};
+const digits = t => String(t).replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[\s,٬،]/g, "");
+const number = t => /^\d+$/.test(digits(t)) ? Number(digits(t)) : NaN;
+let token = "";
+try { token = sessionStorage.getItem("pz_admin") || ""; } catch (e) {}
+
+// عنصر HTML. النصوص تُضاف كنص فقط، فلا يُنفَّذ أي شيء يكتبه المستخدمون
+function el(tag, props = {}, ...kids){
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids.filter(Boolean));
+  return e;
+}
+const button = (text, cls, onclick) => el("button", {type:"button", textContent:text, className:cls, onclick});
+const empty = text => el("div", {className:"card empty", textContent:text});
+
+function ask(text, danger){
+  return new Promise(resolve => {
+    const done = v => { back.remove(); resolve(v); };
+    const back = el("div", {className:"ask"},
+      el("div", {className:"card"}, el("p", {textContent:text}),
+        el("div", {className:"acts"}, button("تأكيد", danger ? "red" : "green", () => done(true)), button("إلغاء", "ghost", () => done(false)))));
+    document.body.append(back);
+  });
+}
+
+function logout(message){
+  token = "";
+  try { sessionStorage.removeItem("pz_admin"); } catch (e) {}
+  $("app").hidden = true; $("login").hidden = false;
+  $("lmsg").textContent = typeof message === "string" ? message : "";
+}
+async function api(path, data = {}){
+  const res = await fetch(API + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({token, ...data})});
+  if (res.status === 401 || res.status === 403) { logout("انتهت الجلسة، سجّل الدخول من جديد"); }
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  $("enter").disabled = true; $("lmsg").textContent = "";
+  try {
+    const res = await fetch(API + "/admin/login", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email:$("email").value, password:$("pass").value})});
+    const d = await res.json();
+    if (d.token) {
+      token = d.token;
+      try { sessionStorage.setItem("pz_admin", token); } catch (err) {}
+      $("pass").value = "";
+      start();
+    } else $("lmsg").textContent = res.status === 429 ? "محاولات كثيرة، انتظر 15 دقيقة"
+      : d.error === "config" ? "أضف ADMIN_PASSWORD في إعدادات Cloudflare" : "البريد أو كلمة السر غير صحيحة";
+  } catch (err) { $("lmsg").textContent = "تعذر الاتصال بالخادم"; }
+  $("enter").disabled = false;
+};
+
+function start(){ $("login").hidden = true; $("app").hidden = false; tab("req"); refresh(); }
+function tab(id){
+  for (const s of document.querySelectorAll("section")) s.hidden = s.id !== id;
+  for (const b of document.querySelectorAll("[data-tab]")) b.classList.toggle("on", b.dataset.tab === id);
+  scrollTo(0, 0);
+}
+async function refresh(){
+  $("gmsg").textContent = "";
+  try { await Promise.all([loadRequests(), loadAds(), loadUsers()]); }
+  catch (e) { $("gmsg").textContent = "تعذر التحميل (" + e.message + ")"; }
+}
+
+function copyRow(label, value){
+  const b = button("📋 نسخ", "", async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(value); ok = true; }
+    catch (e) { const a = el("textarea", {value}); document.body.append(a); a.select(); ok = document.execCommand("copy"); a.remove(); }
+    b.textContent = ok ? "✅ تم" : "تعذر";
+    setTimeout(() => b.textContent = "📋 نسخ", 1500);
+  });
+  return el("div", {className:"kv"}, el("span", {textContent:label}), el("b", {textContent:value}), b);
+}
+const head = (title, amount) => el("div", {className:"top"}, el("span", {className:"chip", textContent:title}), el("span", {className:"amount", textContent:amount}));
+const when = at => el("span", {className:"chip", textContent:new Date(at).toLocaleString("ar-IQ")});
+
+// تنفيذ إجراء ثم تحديث القوائم
+let busy = false;
+async function act(path, data){
+  if (busy) return;
+  busy = true;
+  try { await api(path, data); await refresh(); }
+  catch (e) { await refresh(); $("gmsg").textContent = "تعذر التنفيذ (" + e.message + ")"; }
+  busy = false;
+}
+
+async function loadRequests(){
+  const d = await api("/me");
+  const topups = d.topupRequests || [], withdraws = d.requests || [];
+  $("st").textContent = topups.length; $("sw").textContent = withdraws.length;
+  $("tlist").replaceChildren(...topups.map(t => {
+    const input = el("input", {value:t.amount, inputMode:"numeric", ariaLabel:"المبلغ المضاف بالدينار"});
+    return el("div", {className:"card item"},
+      head(NETS[t.net] + " — اللاعب " + t.uid, money(t.amount)), when(t.at),
+      copyRow("رقم الرصيد", t.card),
+      el("div", {className:"kv"}, el("span", {textContent:"المبلغ المضاف"}), input),
+      el("div", {className:"acts"},
+        button("✅ إضافة الرصيد", "green", async () => {
+          const amount = number(input.value);
+          if (!(amount >= 1 && amount <= 1000000)) { $("gmsg").textContent = "أدخل مبلغاً صحيحاً"; return; }
+          if (await ask("إضافة " + money(amount) + " للاعب " + t.uid + "؟")) act("/topup/decide", {id:t.id, ok:true, amount});
+        }),
+        button("رفض", "red", async () => { if (await ask("رفض كارت اللاعب " + t.uid + "؟", true)) act("/topup/decide", {id:t.id, ok:false}); })));
+  }));
+  if (!topups.length) $("tlist").append(empty("لا توجد طلبات شحن"));
+  $("wlist").replaceChildren(...withdraws.map(w => {
+    const phone = (w.code.match(/07\d{9}/) || [])[0];
+    return el("div", {className:"card item"},
+      head(w.code.split(" — ")[0] + " — اللاعب " + w.uid, money(w.amount)), when(w.at),
+      copyRow("رقم الهاتف", phone || w.code),
+      el("div", {className:"acts"},
+        button("✅ تم التحويل", "green", async () => { if (await ask("هل حوّلت " + money(w.amount) + " إلى " + (phone || w.code) + "؟")) act("/decide", {id:w.id, ok:true}); }),
+        button("رفض", "red", async () => { if (await ask("رفض الطلب وإرجاع " + money(w.amount) + " للاعب؟", true)) act("/decide", {id:w.id, ok:false}); })));
+  }));
+  if (!withdraws.length) $("wlist").append(empty("لا توجد طلبات سحب"));
+}
+
+async function loadAds(){
+  const d = await api("/admin/list");
+  const ads = [...d.ads].sort((a, b) => (b.status === "pending") - (a.status === "pending"));
+  $("sa").textContent = ads.filter(a => a.status === "pending").length;
+  $("alist").replaceChildren(...ads.map(a => {
+    const pending = a.status === "pending";
+    const card = el("div", {className:"card item"},
+      el("div", {className:"top"},
+        el("span", {className:"chip", textContent:(a.type === "video" ? "🎬 فيديو" : "🖼 صورة") + " — " + a.label}),
+        el("span", {className:pending ? "chip wait" : "chip", textContent:pending ? "⏳ بانتظار الموافقة" : a.uid ? "👁 " + a.views + " من " + a.target : "إعلان المدير"})),
+      a.uid ? el("div", {textContent:"اللاعب: " + a.uid}) : null,
+      el("a", {href:a.link, textContent:a.link, target:"_blank", rel:"noopener noreferrer", dir:"ltr"}));
+    if (pending && a.media) card.append(a.type === "image" ? el("img", {src:a.media, alt:"صورة الإعلان"})
+      : el("div", {}, el("a", {href:a.media, textContent:"▶ معاينة الفيديو", target:"_blank", rel:"noopener noreferrer"})));
+    card.append(el("div", {className:"acts"},
+      pending ? button("✅ موافقة", "green", () => act("/admin/approve", {id:a.id})) : null,
+      button("🗑 حذف", "red", async () => { if (await ask("حذف هذا الإعلان؟", true)) act("/admin/delete", {id:a.id}); })));
+    return card;
+  }));
+  if (!ads.length) $("alist").append(empty("لا توجد إعلانات"));
+}
+
+let useq = 0, utimer = 0;
+async function loadUsers(){
+  const seq = ++useq, q = $("usearch").value;
+  const d = await api("/admin/users", {q});
+  if (seq !== useq) return;
+  if (!q) $("su").textContent = d.total;
+  $("ulist").replaceChildren(...d.users.map(u => el("div", {className:"card item"},
+    head("👤 " + (u.name || "بدون اسم"), money(u.points)),
+    copyRow("الآيدي", String(u.uid)),
+    el("div", {className:"acts"}, button("💼 تعديل الرصيد", "ghost", () => { tab("money"); $("buid").value = u.uid; balance(0); })))));
+  if (!d.users.length) $("ulist").append(empty("لا يوجد مستخدم"));
+}
+$("usearch").oninput = () => { clearTimeout(utimer); utimer = setTimeout(() => loadUsers().catch(() => {}), 350); };
+
+async function balance(sign){
+  const uid = number($("buid").value), amount = number($("bamount").value);
+  const say = t => $("bmsg").textContent = t;
+  if (!(uid > 0)) return say("أدخل آيدي لاعب صحيحاً");
+  if (sign && !(amount >= 1 && amount <= 1000000)) return say("أدخل مبلغاً بين 1 و 1,000,000 دينار");
+  if (sign && !await ask((sign > 0 ? "إضافة " : "خصم ") + money(amount) + (sign > 0 ? " إلى " : " من ") + uid + "؟", sign < 0)) return;
+  if (busy) return;
+  busy = true;
+  try {
+    const d = await api(sign ? "/admin/balance" : "/admin/user", sign ? {uid, amount:sign*amount} : {uid});
+    say((sign ? "✅ تم. " : "") + "رصيد اللاعب: " + money(d.points));
+    if (sign) { $("bamount").value = ""; loadUsers().catch(() => {}); }
+  } catch (e) { say(e.message === "409" ? "رصيد اللاعب لا يكفي للخصم" : "تعذر التنفيذ (" + e.message + ")"); }
+  busy = false;
+}
+
+// إضافة إعلان
+function adForm(){
+  const video = $("atype").value === "video", link = video && $("vsource").value === "link";
+  $("vsource").hidden = !video;
+  $("afile").hidden = link;
+  $("afile").accept = video ? "video/mp4" : "image/*";
+  $("amedia").hidden = !link;
+  // إعلان رابط الفيديو زره "مشاهدة" ويفتح الفيديو نفسه
+  $("alabel").hidden = $("alink").hidden = link;
+}
+$("atype").onchange = () => { $("afile").value = ""; adForm(); };
+$("vsource").onchange = adForm;
+adForm();
+async function shrink(file){
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 900 / Math.max(img.width, img.height));
+  const c = el("canvas", {width:Math.round(img.width*k), height:Math.round(img.height*k)});
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.8);
+}
+async function uploadVideo(file){
+  const CHUNK = 300000, vid = crypto.randomUUID(), count = Math.ceil(file.size / CHUNK);
+  for (let i=0; i<count; i++) {
+    $("amsg").textContent = "جارٍ رفع الفيديو " + Math.round(100*i/count) + "%";
+    const data = await new Promise((res, rej) => {
+      const f = new FileReader();
+      f.onload = () => res(f.result.split(",")[1]); f.onerror = rej;
+      f.readAsDataURL(file.slice(i*CHUNK, (i+1)*CHUNK));
+    });
+    await api("/admin/chunk", {vid, i, size:file.size, data});
+  }
+  return API + "/media/" + vid;
+}
+async function videoUrl(){
+  let link = ($("amedia").value.match(/https:\/\/[^\s\u200e\u200f\u2066-\u2069]+/) || [""])[0];
+  if (!/^https:\/\/([\w-]+\.)?(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch)\//i.test(link)) return "";
+  try { link = (await api("/resolve", {url:link})).url || link; } catch (e) {}
+  // حذف ذيل التتبع الطويل الذي يرفضه الخادم
+  return /tiktok\.com\/.*\/video\/|instagram\.com\//.test(link) ? link.split("?")[0] : link;
+}
+async function saveAd(){
+  const say = t => $("amsg").textContent = t;
+  const type = $("atype").value, byLink = type === "video" && $("vsource").value === "link", file = $("afile").files[0];
+  if (!byLink && !file) return say(type === "video" ? "اختر فيديو" : "اختر صورة");
+  if (!byLink && type === "video" && file.size > 10000000) return say("الفيديو أكبر من 10 ميغابايت");
+  $("asave").disabled = true; say("جارٍ الحفظ...");
+  try {
+    const link = byLink ? await videoUrl() : "";
+    if (byLink && !link) { say("ضع رابط فيديو من تيك توك أو يوتيوب أو إنستغرام أو فيسبوك"); $("asave").disabled = false; return; }
+    const label = byLink ? "مشاهدة" : $("alabel").value;
+    let open = byLink ? link : $("alink").value.trim();
+    const phone = digits(open).replace(/[()-]/g, "");
+    if (label === "اتصال" && /^\+?\d{6,15}$/.test(phone)) open = API + "/call?n=" + encodeURIComponent(phone);
+    if (!/^https:\/\/\S+$/.test(open)) { say(label === "اتصال" ? "ضع رقم هاتف أو رابطاً يبدأ بـ https://" : "ضع رابطاً يبدأ بـ https://"); $("asave").disabled = false; return; }
+    const media = byLink ? link : type === "image" ? await shrink(file) : await uploadVideo(file);
+    await api("/admin/add", {type, media, link:open, label});
+    say("✅ تمت إضافة الإعلان");
+    $("afile").value = $("amedia").value = $("alink").value = "";
+    await loadAds();
+  } catch (e) { say("تعذر الحفظ (" + e.message + ")"); }
+  $("asave").disabled = false;
+}
+
+if (token) start();
+// تحديث الطلبات كل دقيقة
+setInterval(() => { if (token && !busy && !document.hidden && !$("req").hidden && !document.querySelector(".ask") && document.activeElement.tagName !== "INPUT") loadRequests().catch(() => {}); }, 60000);
+</script>
+</body>
+</html>
